@@ -1,0 +1,86 @@
+# Azlan's Junction — admin panel configuration (Decap CMS)
+#
+# Login: the client signs in with their own GitHub account (no passwords or
+# tokens live in this repo). Only GitHub users who have WRITE access to the
+# repository below can save anything, so access = who you add as a collaborator.
+# See README.md → "Admin panel setup" for the 5-minute one-time setup.
+
+backend:
+  name: github
+  repo: YOUR-GITHUB-USERNAME/azlans-junction   # <-- CHANGE THIS to your real "owner/repo"
+  branch: main
+  commit_messages:
+    create: "Menu: add {{collection}} “{{slug}}”"
+    update: "Menu: update {{collection}} “{{slug}}”"
+    delete: "Menu: delete {{collection}} “{{slug}}”"
+    uploadMedia: "Menu: upload image “{{path}}”"
+    deleteMedia: "Menu: delete image “{{path}}”"
+
+# Used only when testing on your own computer with `npx decap-server`.
+# Decap ignores this on the live website.
+local_backend: true
+
+publish_mode: simple     # "Publish" saves straight to the live site
+locale: en
+site_url: https://azlansjunction.com
+display_url: https://azlansjunction.com
+logo_url: /assets/logo/azlans-logo-256.png
+
+media_folder: "assets/food"
+public_folder: "/assets/food"
+
+collections:
+  - name: "menu"
+    label: "Menu"
+    format: "azlan-js"   # custom format registered in admin/index.html (data files are .js)
+    editor:
+      preview: false
+    files:
+      # ------------------------------------------------------------------
+      - name: "products"
+        label: "Products (names, prices, photos, availability)"
+        file: "data/menu.js"
+        description: "Every product on the website. Click a product to edit it. Press “Publish” (top right) to save — the website updates after about a minute."
+        fields:
+          - label: "Products"
+            label_singular: "Product"
+            name: "items"
+            widget: "list"
+            collapsed: true
+            summary: "{{fields.name}} — Rs. {{fields.price}} / {{fields.unit}}"
+            fields:
+              - { label: "Product ID", name: "id", widget: "uuid", prefix: "item-", hint: "Created automatically. Never change it." }
+              - { label: "Product Name", name: "name", widget: "string" }
+              - label: "Category"
+                name: "category"
+                widget: "relation"
+                collection: "menu"
+                file: "categories"
+                search_fields: ["categories.*.title"]
+                value_field: "categories.*.id"
+                display_fields: ["categories.*.title"]
+              - { label: "Description", name: "description", widget: "text", required: false }
+              - { label: "Price (Rs.)", name: "price", widget: "number", value_type: "int", min: 0, step: 1, hint: "Whole rupees only, e.g. 1699" }
+              - { label: "Unit / Serving", name: "unit", widget: "string", hint: "For example: per Kg, 6pc, 245ml, ½ Kg, single serving" }
+              - { label: "Product Photo", name: "image", widget: "image", required: false, hint: "Landscape or square photos work best (about 1000 px wide). Leave empty to show the branded placeholder." }
+              - { label: "Available (switch OFF to show “Sold Out”)", name: "available", widget: "boolean", default: true }
+              - { label: "Show on website (switch OFF to hide this product completely)", name: "visible", widget: "boolean", default: true }
+      # ------------------------------------------------------------------
+      - name: "categories"
+        label: "Categories (menu sections)"
+        file: "data/categories.js"
+        description: "The menu sections customers see, in this order. You can rename, re-order (drag), hide, or add a section. Products pick their section from this list."
+        fields:
+          - label: "Categories"
+            label_singular: "Category"
+            name: "categories"
+            widget: "list"
+            collapsed: true
+            summary: "{{fields.title}}"
+            fields:
+              - { label: "Category ID", name: "id", widget: "string", pattern: ["^[a-z0-9-]+$", "Lowercase letters, numbers and dashes only, e.g. frozen-snacks"], hint: "Lowercase, no spaces (e.g. frozen-snacks). Do NOT change this on an existing category." }
+              - { label: "Section Title", name: "title", widget: "string", hint: "Shown on the menu buttons and small label, e.g. Junction Ready" }
+              - { label: "Section Heading", name: "heading", widget: "string", required: false, hint: "Large heading above the products, e.g. Marinated & Ready-to-Cook" }
+              - { label: "Subtitle", name: "subtitle", widget: "string", required: false }
+              - { label: "Small note under the products", name: "note", widget: "string", required: false, hint: "Optional, e.g. Prices may vary due to fluctuating rates of vegetables." }
+              - { label: "Show on website", name: "visible", widget: "boolean", default: true }

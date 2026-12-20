@@ -1,1 +1,33 @@
- 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Azlan's Junction — Admin</title>
+</head>
+<body>
+  <!-- Decap CMS: a ready-made admin interface, pinned to an exact version.
+       Login happens through GitHub — no password, key or token is stored in
+       this file or anywhere else in the website. -->
+  <script src="https://unpkg.com/decap-cms@3.19.0/dist/decap-cms.js"></script>
+  <script>
+    // The menu data files (data/menu.js, data/categories.js) are plain script
+    // files so the public site can load them without any network request.
+    // This teaches the admin panel to read and write that format.
+    var HEADER = "window.AZLAN_DATA = Object.assign(window.AZLAN_DATA || {}, ";
+    CMS.registerCustomFormat("azlan-js", "js", {
+      fromFile: function (text) {
+        var start = text.indexOf(HEADER);
+        if (start < 0) throw new Error("Unexpected data file format");
+        start += HEADER.length;
+        var end = text.lastIndexOf("}");
+        return JSON.parse(text.slice(start, end + 1));
+      },
+      toFile: function (data) {
+        return HEADER + JSON.stringify(data, null, 2) + ");\n";
+      }
+    });
+  </script>
+</body>
+</html>
